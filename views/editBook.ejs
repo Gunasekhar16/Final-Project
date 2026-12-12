@@ -57,6 +57,11 @@
     button:hover {
         background-color: #0056b3;
     }
+
+    .error {
+        color: #b00020;
+        text-align: center;
+    }
     
 
 
@@ -85,6 +90,9 @@
         <a href="/logout" class="logout-button">Logout</a>
     </div>
     <h1>Edit Book</h1>
+    <% if (error) { %>
+        <p class="error"><%= error %></p>
+    <% } %>
     <form action="/books-list/<%= book._id %>" method="post" class="container"> 
         <input type="hidden" name="_method" value="PATCH">
         <label for="title">Title:</label><br>
@@ -96,7 +104,7 @@
         <label for="pageCount">Page Count:</label><br>
         <input type="number" id="pageCount" name="pageCount" value="<%= book.pageCount %>"><br>
         <label for="publishDate">Publish Date:</label><br>
-        <input type="date" id="publishDate" name="publishDate" value="<%= book.publishDate.toISOString().split('T')[0] %>"><br>
+        <input type="date" id="publishDate" name="publishDate" value="<%= book.publishDate && !isNaN(new Date(book.publishDate).getTime()) ? new Date(book.publishDate).toISOString().split('T')[0] : '' %>"><br>
         <button type="submit">Update Book</button>
     </form>
 </body>

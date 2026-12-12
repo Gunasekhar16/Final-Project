@@ -1,76 +1,78 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-const User = require("../schema/user.js");
-const config = require("config");
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const User = require('../schema/user');
+const { getJwtSecret } = require('../config/env');
 
-router.get("/", (req, res) => {
-  res.render("signup", { error: null });
-});
-router.get("/signup", (req, res) => {
-  res.render("signup", { error: null });
+router.get('/', (req, res) => {
+  res.render('signup', { error: null });
 });
 
-router.get("/login", (req, res) => {
-  res.render("login", { error: null });
+router.get('/signup', (req, res) => {
+  res.render('signup', { error: null });
 });
 
-router.post("/signup", async (req, res) => {
+router.get('/login', (req, res) => {
+  res.render('login', { error: null });
+});
+
+router.post('/signup', async (req, res) => {
   const { username, email, password } = req.body;
+  if (!username || !email || !password) {
+    return res.render('signup', { error: 'Username, email, and password are required' });
+  }
+
   try {
-    // Check if user with the same email already exists
-    let user = await User.findOne({ email });
-    if (user) {
-      res.render("signup", { error: "User already exists" });
-      return;
+    const existing = await User.findOne({ email });
+    if (existing) {
+      return res.render('signup', { error: 'User already exists' });
     }
 
-    // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create a new user
-    user = new User({ username, email, password: hashedPassword });
+    const user = new User({ username, email, password: hashedPassword });
     await user.save();
 
-    // Generate JWT token
-    const token = jwt.sign({ id: user._id }, config.get("jwtPrivateKey"));
+    const token = jwt.sign({ id: user._id }, getJwtSecret(), { expiresIn: '7d' });
     req.session.token = token;
-    res.redirect("/books-list");
+    return res.redirect('/books-list');
   } catch (err) {
-    res.render("signup", { error: err.message });
+    return res.render('signup', { error: err.message });
   }
 });
-router.post("/login", async (req, res) => {
+
+router.post('/login', async (req, res) => {
   const { email, password } = req.body;
-  try {
-    // Find user by email
-    const user = await User.findOne({ email });
-    if (!user) {
-      res.render("login", { error: "User not found" });
-    }
-    // Check if the password matches
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      res.render("login", { error: "Invalid password" });
-    }
-    // Generate JWT token
-    const token = jwt.sign({ id: user._id }, config.get("jwtPrivateKey"));
-    req.session.token = token;
-    res.redirect("/books-list");
-  } catch (err) {
-    res.render("login", { error: err.message });
+  if (!email || !password) {
+    return res.render('login', { error: 'Email and password are required' });
   }
 
-  router.get("/logout", (req, res) => {
-    // Destroy the session
-    req.session.destroy((err) => {
-      if (err) {
-        return res.status(500).json({ success: false, message: "Failed to logout" });
-      }
-      res.redirect("/login");
-    });
-  })
+  try {
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.render('login', { error: 'User not found' });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return res.render('login', { error: 'Invalid password' });
+    }
+
+    const token = jwt.sign({ id: user._id }, getJwtSecret(), { expiresIn: '7d' });
+    req.session.token = token;
+    return res.redirect('/books-list');
+  } catch (err) {
+    return res.render('login', { error: err.message });
+  }
+});
+
+router.get('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({ success: false, message: 'Failed to logout' });
+    }
+    return res.redirect('/login');
+  });
 });
 
 module.exports = router;

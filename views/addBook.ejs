@@ -59,6 +59,11 @@
         background-color: #0056b3;
     }
 
+    .error {
+        color: #b00020;
+        text-align: center;
+    }
+
 
 
     /* Style for the top header bar */
@@ -87,6 +92,9 @@
         <a href="/logout" class="logout-button">Logout</a>
     </div>
     <h1>Add New Book</h1>
+    <% if (error) { %>
+        <p class="error"><%= error %></p>
+    <% } %>
     <form action="/books-list" method="POST" class="container">
         <label for="title">Title:</label><br>
         <input type="text" id="title" name="title" value=""><br>

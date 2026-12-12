@@ -2,18 +2,18 @@
 <html>
 <head>
     <title>Login</title>
+    <link rel="stylesheet" type="text/css" href="/styles.css">
+    <script>
+        function showAlert(message) {
+            alert(message)
+        }
+    </script>
 </head>
-<link rel="stylesheet" type="text/css" href="./styles.css">
-<script>
-    function showAlert(message) {
-        alert(message)
-    }
-</script>
 
 <body>
     <% if (error) { %>
         <script>
-            showAlert('<%= error %>');
+            showAlert(<%- JSON.stringify(error) %>);
         </script>
     <% } %>
     <h1>Login</h1>
