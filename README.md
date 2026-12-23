@@ -1,70 +1,85 @@
-#LIBRARY SYSTEM App
+# Library App
 
+A small web application for keeping a personal library catalog. People can create an account, sign in, and add, view, edit, and delete books. Passwords are hashed with bcrypt, and login issues a signed JSON Web Token stored in a server-side session.
 
+Built by Gunasekhar Velugubantla.
 
-## Developer Information
+## Features
 
-- **Name:** [Gunasekhar]
+- Sign up and log in
+- Passwords stored as bcrypt hashes
+- JSON Web Tokens signed with a secret from the environment
+- Create, view, edit, and delete books
+- Server-rendered pages with EJS
 
-- **Email:** [aadhiroy305@gmail.com]
+## Tech stack
 
-- **Class and Assignment Numbers:** [Final Assesment]
+- Node.js and Express
+- MongoDB and Mongoose
+- EJS, bcrypt, and JSON Web Tokens
+- express-session
+- Jest, Supertest, and mongodb-memory-server
 
-- **Git Repository URL:** [https://github.com/Gunasekhar16/Final-Project]
+## Setup
 
-- **Code Branch: Master 
+Requires Node.js 18 or newer and a MongoDB database (local or Atlas).
 
+1. Install dependencies:
 
+   ```bash
+   npm install
+   ```
 
-## Project Description
+2. Create a `.env` file from the template:
 
-This is a simple LIBRARY System database application built using Express.js and MongoDB. It allows users to view, add, edit, and delete Books from the database. It also provide security by authenticating the user. 
+   ```bash
+   cp .env.example .env
+   ```
 
+   | Variable | Required | Purpose |
+   | --- | --- | --- |
+   | `MONGODB_URI` | Yes | MongoDB connection string |
+   | `JWT_SECRET` | Yes | Secret used to sign login tokens. Use a long random string. |
+   | `SESSION_SECRET` | No | Signs the session cookie. Falls back to `JWT_SECRET` when unset. |
+   | `PORT` | No | HTTP port. Defaults to `3000`. |
 
+   The server reads these from the environment. A local `.env` file is loaded by `dotenv` and is listed in `.gitignore`. If `JWT_SECRET` or `MONGODB_URI` is missing, the process exits at startup. In production (`NODE_ENV=production`) the error states that the variable is required in production.
 
-## Development Environment
+3. Start the app:
 
-- **OS:** Window 10
+   ```bash
+   npm start
+   ```
 
-- **Node.js Version:** v18.18.0
+   Open [http://localhost:3000](http://localhost:3000). The home page is the sign-up form.
 
-- **Editor:** Vs Code
+## Scripts
 
+- `npm start` runs the server
+- `npm test` runs the automated tests
 
+## API endpoints
 
+The UI is server-rendered HTML. Protected routes need the session cookie set by sign-up or login. Clients that send `Accept: application/json` receive `401` JSON instead of a redirect when they are not signed in.
 
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/` | No | Sign-up page |
+| GET | `/signup` | No | Sign-up page |
+| POST | `/signup` | No | Create an account. Fields: `username`, `email`, `password` |
+| GET | `/login` | No | Login page |
+| POST | `/login` | No | Sign in. Fields: `email`, `password` |
+| GET | `/logout` | No | End the session and return to login |
+| GET | `/books-list` | Yes | List books |
+| GET | `/books-list/new` | Yes | New-book form |
+| POST | `/books-list` | Yes | Create a book |
+| GET | `/books-list/:id` | Yes | View one book |
+| GET | `/books-list/:id/edit` | Yes | Edit form |
+| POST | `/books-list/:id` | Yes | Update a book |
+| POST | `/books-list/:id/delete` | Yes | Delete a book |
 
-## Installation/Running Instructions
+Book fields: `title`, `author`, `description`, `pageCount`, `publishDate`. `title` and `author` are required.
 
-1. Clone the repository to your local machine.
+## Tests
 
-2. checkout to  Master branch
-
-3. Install dependencies using `npm install`.
-
-4. Create a `.env` file in the root directory and add your MongoDB Atlas connection string.
-
-5. Start the application using `node app.js`.
-
-
-
-## Insights and Results
-
-- **Learnings:** [I have learned  using pug more efficiently and use same and different routes for pug]
-
-- **Challenges Faced:** [Manage same routes for different methods was difficult task for me using ejs and authentication was difficult ]
-
-- **Results:** [I have successfully implemented the Assesment and fulfilled all the requirements]
-
-
-
-## References
-
-- https://ejs.co/
-
-- mongo db atlas documentation
-
-- nodejs documentation
-
-
-
+GitHub Actions runs `npm test` on pushes and pull requests. Tests boot an in-memory MongoDB server, so they do not need `MONGODB_URI`.

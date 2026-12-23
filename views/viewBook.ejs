@@ -88,7 +88,7 @@
             <%= book.pageCount %><br>
         </li>
         <li> <strong>Publish Date:</strong>
-            <%= book.publishDate %><br>
+            <%= book.publishDate ? new Date(book.publishDate).toDateString() : '' %><br>
         </li>
     </ul>
 </body>

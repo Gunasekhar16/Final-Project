@@ -1,40 +1,54 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const dotenv = require('dotenv');
 const path = require('path');
-const bodyParser = require('body-parser');
-const session= require('express-session')
-// Load environment variables
-dotenv.config();
+const session = require('express-session');
+require('dotenv').config();
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-  family:4
-});
+const { assertRuntimeEnv, getMongoUri, getSessionSecret } = require('./config/env');
 
-const app = express();
-app.use(session({
-    secret: '123',
+function createApp() {
+  const app = express();
+
+  app.use(session({
+    secret: getSessionSecret(),
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
   }));
-// Middleware
-app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use(express.json());
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json());
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+  app.use(express.static(path.join(__dirname, 'public')));
 
-app.use(express.static(path.join(__dirname, 'public')));
-// Routes
-// app.use('/auth', authRoutes);
-app.use("/", require("./routes/auth.js"));
-app.use('/books-list',  require("./routes/books.js"));
+  app.use('/', require('./routes/auth'));
+  app.use('/books-list', require('./routes/books'));
 
-// Start the server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  return app;
+}
+
+async function start() {
+  assertRuntimeEnv();
+  const app = createApp();
+
+  try {
+    await mongoose.connect(getMongoUri(), { family: 4 });
+  } catch (err) {
+    console.error(`Failed to connect to MongoDB: ${err.message}`);
+    process.exit(1);
+  }
+
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
+
+if (require.main === module) {
+  start().catch((err) => {
+    console.error(err.message);
+    process.exit(1);
+  });
+} else {
+  module.exports = createApp();
+}

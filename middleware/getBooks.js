@@ -1,22 +1,16 @@
 const Book = require('../schema/book');
 
 async function getBook(req, res, next) {
-    let book;
-    try {
-      book = await Book.findById(req.params.id);
-      if (book == null) {
-        return res.status(404).send({ success: false, message: 'Cannot find book' });
-      }
-    } catch (err) {
-      if ((err.message = "Unauthorized")) {
-        res.render("login", { error: "Unauthorized" });
-      } else {
-        res.status(400).send({ success: false, message: err.message });
-      }      return res.status(500).send({ success: false, message: err.message });
+  try {
+    const book = await Book.findById(req.params.id);
+    if (!book) {
+      return res.status(404).send({ success: false, message: 'Cannot find book' });
     }
-  
     res.book = book;
-    next();
+    return next();
+  } catch (err) {
+    return res.status(400).send({ success: false, message: 'Invalid book id' });
+  }
 }
 
 module.exports = getBook;
